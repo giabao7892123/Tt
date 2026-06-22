@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Quản lý tiền ứng lương | theo ngày</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #070b14, #0b111f);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(45, 212, 191, 0.25);
+            padding: 2rem;
+            box-shadow: 0 30px 50px -20px rgba(0,0,0,0.7);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fcd34d, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #94a3b8;
+            border-left: 3px solid #f59e0b;
+            padding-left: 14px;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+            margin-bottom: 1.5rem;
+        }
+
+        .field {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .field input {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 1.8rem;
+            padding: 12px 18px;
+            color: #f1f5f9;
+            font-weight: 500;
+            outline: none;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .field input:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 2rem;
+            font-weight: 700;
+            color: #0b111f;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: scale(0.97);
+            box-shadow: 0 8px 20px -8px #f59e0b60;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #f59e0b;
+            color: #f59e0b;
+        }
+
+        .btn-outline:hover {
+            background: #f59e0b20;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 20px -8px #ef444460;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            border-radius: 40px;
+        }
+
+        /* bảng danh sách ứng */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: 1.5rem;
+            background: #0f172a60;
+            border: 1px solid #1e293b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #1e293b;
+            background: #0a0f1e;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #1a2233;
+            color: #e2e8f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .amount {
+            font-weight: 700;
+            color: #fcd34d;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.2s;
+            padding: 4px 8px;
+            border-radius: 30px;
+        }
+
+        .delete-btn:hover {
+            background: #ef444420;
+        }
+
+        .summary-box {
+            background: #02061770;
+            border-radius: 1.8rem;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            border: 1px solid #f59e0b40;
+            margin-top: 1.2rem;
+        }
+
+        .summary-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fcd34d, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #5f7f9e;
+            font-style: italic;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .glass { padding: 1.2rem; }
+            h1 { font-size: 1.5rem; }
+            .row { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="glass">
+        <h1>
+            <i class="fas fa-hand-holding-usd" style="color:#f59e0b;"></i>
+            Ứng lương
+        </h1>
+        <div class="sub">
+            <i class="fas fa-calendar-alt"></i> Nhập ngày ứng, số tiền – cuối tháng tự tổng hợp
+        </div>
+
+        <!-- FORM NHẬP -->
+        <div class="row" id="inputRow">
+            <div class="field">
+                <label><i class="far fa-calendar-alt"></i> Ngày ứng</label>
+                <input type="date" id="appDate">
+            </div>
+            <div class="field">
+                <label><i class="fas fa-coins"></i> Số tiền (VNĐ)</label>
+                <input type="number" id="appAmount" placeholder="0" step="1000">
+            </div>
+            <div class="field" style="flex:0 0 auto;">
+                <button id="addBtn" class="btn"><i class="fas fa-plus-circle"></i> Thêm ứng</button>
+            </div>
+        </div>
+
+        <!-- BẢNG DANH SÁCH -->
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ngày ứng</th>
+                        <th>Số tiền</th>
+                        <th style="text-align:right;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="3" class="empty-state">📭 Chưa có khoản ứng nào</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TỔNG ỨNG -->
+        <div class="summary-box" id="summaryBox">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                <span style="font-weight: 600; color: #94a3b8;"><i class="fas fa-calculator"></i> Tổng tiền ứng:</span>
+                <span class="summary-number" id="totalAmount">0₫</span>
+            </div>
+            <div style="font-size:0.8rem; margin-top:6px; color:#5f7f9e;">
+                <span id="countLabel">0 khoản ứng</span> 
+                <span style="margin-left:16px;"><i class="far fa-calendar-check"></i> Kỳ lương: cuối tháng</span>
+            </div>
+        </div>
+
+        <!-- ACTION BAR -->
+        <div class="action-bar">
+            <button id="clearAllBtn" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt"></i> Xoá tất cả</button>
+            <button id="refreshBtn" class="btn btn-outline btn-sm"><i class="fas fa-sync-alt"></i> Làm mới</button>
+        </div>
+
+        <div style="font-size:0.65rem; margin-top:1.5rem; color:#475569; text-align:center;">
+            <i class="fas fa-database"></i> Dữ liệu tự động lưu trên trình duyệt – không mất khi tắt web
+        </div>
+    </div>
+</div>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<script>
+    // ---------- STATE ----------
+    let advances = []; // [{ date: "2025-06-01", amount: 500000 }]
+
+    // DOM refs
+    const dateInput = document.getElementById('appDate');
+    const amountInput = document.getElementById('appAmount');
+    const addBtn = document.getElementById('addBtn');
+    const tableBody = document.getElementById('tableBody');
+    const totalSpan = document.getElementById('totalAmount');
+    const countLabel = document.getElementById('countLabel');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    // ---------- LOAD / SAVE ----------
+    function loadFromStorage() {
+        const raw = localStorage.getItem('salary_advances');
+        if (raw) {
+            try {
+                advances = JSON.parse(raw);
+            } catch(e) {
+                advances = [];
+            }
+        } else {
+            // mẫu dữ liệu demo
+            advances = [
+                { date: getTodayStr(), amount: 300000 },
+                { date: getYesterdayStr(), amount: 500000 }
+            ];
+        }
+        renderTable();
+    }
+
+    function saveToStorage() {
+        localStorage.setItem('salary_advances', JSON.stringify(advances));
+    }
+
+    // ---------- HELPERS ----------
+    function getTodayStr() {
+        const d = new Date();
+        return d.toISOString().split('T')[0];
+    }
+    function getYesterdayStr() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return d.toISOString().split('T')[0];
+    }
+
+    function formatCurrency(num) {
+        return new Intl.NumberFormat('vi-VN').format(num) + '₫';
+    }
+
+    function formatDateDisplay(dateStr) {
+        if (!dateStr) return '—';
+        const parts = dateStr.split('-');
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    // ---------- RENDER ----------
+    function renderTable() {
+        if (!tableBody) return;
+
+        if (advances.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="3" class="empty-state">📭 Chưa có khoản ứng nào. Thêm ngay!</td></tr>`;
+            totalSpan.textContent = '0₫';
+            countLabel.textContent = '0 khoản ứng';
+            return;
+        }
+
+        // sắp xếp theo ngày mới nhất trước
+        const sorted = [...advances].sort((a, b) => (a.date < b.date ? 1 : -1));
+
+        let html = '';
+        let total = 0;
+        sorted.forEach((item, idx) => {
+            const amt = Number(item.amount) || 0;
+            total += amt;
+            const dateDisplay = formatDateDisplay(item.date);
+            html += `
+                <tr>
+                    <td><i class="far fa-calendar-alt" style="color:#f59e0b; margin-right:8px;"></i>${dateDisplay}</td>
+                    <td class="amount">${formatCurrency(amt)}</td>
+                    <td style="text-align:right;">
+                        <button class="delete-btn" data-index="${idx}" title="Xoá khoản ứng này"><i class="fas fa-times-circle"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableBody.innerHTML = html;
+        totalSpan.textContent = formatCurrency(total);
+        countLabel.textContent = `${advances.length} khoản ứng`;
+
+        // gắn sự kiện xoá từng dòng
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idx = parseInt(this.getAttribute('data-index'));
+                // vì đang render sorted, cần tìm index thật trong advances
+                const sortedAdv = [...advances].sort((a, b) => (a.date < b.date ? 1 : -1));
+                const itemToRemove = sortedAdv[idx];
+                if (!itemToRemove) return;
+                const realIndex = advances.findIndex(a => a.date === itemToRemove.date && a.amount === itemToRemove.amount);
+                if (realIndex !== -1) {
+                    if (confirm(`Xoá khoản ứng ngày ${formatDateDisplay(itemToRemove.date)} với số tiền ${formatCurrency(itemToRemove.amount)}?`)) {
+                        advances.splice(realIndex, 1);
+                        saveToStorage();
+                        renderTable();
+                    }
+                }
+            });
+        });
+    }
+
+    // ---------- THÊM KHOẢN ỨNG ----------
+    function addAdvance() {
+        const dateVal = dateInput.value;
+        const amountVal = amountInput.value.trim();
+
+        if (!dateVal) {
+            alert('⚠️ Vui lòng chọn ngày ứng!');
+            dateInput.focus();
+            return;
+        }
+        if (!amountVal || isNaN(amountVal) || Number(amountVal) <= 0) {
+            alert('⚠️ Vui lòng nhập số tiền hợp lệ (lớn hơn 0)');
+            amountInput.focus();
+            return;
+        }
+
+        const amountNum = Number(amountVal);
+        // kiểm tra trùng ngày? (tuỳ mày, nhưng tao cho phép nhiều khoản cùng ngày)
+        advances.push({
+            date: dateVal,
+            amount: amountNum
+        });
+
+        saveToStorage();
+        renderTable();
+
+        // reset form, set lại ngày hôm nay
+        dateInput.value = getTodayStr();
+        amountInput.value = '';
+        amountInput.focus();
+    }
+
+    // ---------- XOÁ TẤT CẢ ----------
+    function clearAll() {
+        if (advances.length === 0) {
+            alert('📭 Không có dữ liệu để xoá.');
+            return;
+        }
+        if (confirm('⚠️ Bạn có chắc muốn XOÁ TẤT CẢ các khoản ứng? Hành động này không thể hoàn tác!')) {
+            advances = [];
+            saveToStorage();
+            renderTable();
+        }
+    }
+
+    // ---------- LÀM MỚI (reset về demo) ----------
+    function refreshData() {
+        if (confirm('🔄 Làm mới dữ liệu về mẫu ban đầu (2 khoản ứng demo)? Các dữ liệu hiện tại sẽ bị mất!')) {
+            advances = [
+                { date: getTodayStr(), amount: 300000 },
+                { date: getYesterdayStr(), amount: 500000 }
+            ];
+            saveToStorage();
+            renderTable();
+        }
+    }
+
+    // ---------- SET DEFAULT DATE ----------
+    function setDefaultDate() {
+        if (!dateInput.value) {
+            dateInput.value = getTodayStr();
+        }
+    }
+
+    // ---------- EVENTS ----------
+    addBtn.addEventListener('click', addAdvance);
+    clearAllBtn.addEventListener('click', clearAll);
+    refreshBtn.addEventListener('click', refreshData);
+
+    // cho phép nhấn Enter để thêm nhanh
+    amountInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addAdvance();
+    });
+    dateInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') amountInput.focus();
+    });
+
+    // load & render
+    loadFromStorage();
+    setDefaultDate();
+
+    console.log('%c💰 SALARY ADVANCE TRACKER | DEEPSEEK R1-ULTRA', 'color: #f59e0b; font-size: 14px; font-weight: bold;');
+</script>
+</body>
+</html>
